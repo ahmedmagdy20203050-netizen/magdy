@@ -1,0 +1,24 @@
+# Sveltia CMS (Decap-compatible). Repo and branch below must match the GitHub repo.
+backend:
+  name: github
+  repo: ahmedmagdy20203050-netizen/magdy
+  branch: main
+locale: ar
+media_folder: static/uploads
+public_folder: /uploads
+collections:
+  - name: blog
+    label: المقالات
+    label_singular: مقال
+    folder: content/blog
+    create: true
+    extension: md
+    slug: "{{slug}}"
+    fields:
+      - { label: العنوان, name: title, widget: string }
+      - { label: الرابط (slug بالإنجليزية، بحروف صغيرة وشرطات), name: slug, widget: string, pattern: ['^[a-z0-9]+(-[a-z0-9]+)*$', 'استخدم حروفاً إنجليزية صغيرة وأرقاماً وشرطات فقط'] }
+      - { label: تاريخ النشر, name: date, widget: datetime }
+      - { label: وصف قصير للبحث (حتى 160 حرفاً), name: description, widget: text, pattern: ['^.{50,160}$', 'من 50 إلى 160 حرفاً'] }
+      - { label: صورة المقال, name: image, widget: image, required: false }
+      - { label: مسودة (لا تُنشر), name: draft, widget: boolean, default: true }
+      - { label: المحتوى, name: body, widget: markdown }
