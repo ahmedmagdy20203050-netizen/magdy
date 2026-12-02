@@ -19,6 +19,7 @@ collections:
       - { label: الرابط (slug بالإنجليزية، بحروف صغيرة وشرطات), name: slug, widget: string, pattern: ['^[a-z0-9]+(-[a-z0-9]+)*$', 'استخدم حروفاً إنجليزية صغيرة وأرقاماً وشرطات فقط'] }
       - { label: تاريخ النشر, name: date, widget: datetime }
       - { label: وصف قصير للبحث (حتى 160 حرفاً), name: description, widget: text, pattern: ['^.{50,160}$', 'من 50 إلى 160 حرفاً'] }
-      - { label: صورة المقال, name: image, widget: image, required: false }
+      - { label: صورة الغلاف (تظهر كبيرة أعلى المقال وعند المشاركة), name: image, widget: image, required: false }
+      - { label: وصف الصورة للبحث وقارئات الشاشة, name: image_alt, widget: string, required: false }
       - { label: مسودة (لا تُنشر), name: draft, widget: boolean, default: true }
       - { label: المحتوى, name: body, widget: markdown }
