@@ -457,8 +457,31 @@ ${v.notes ? `<div class="iv-notes">${esc(v.notes)}</div>` : ''}
 function dlPdf(){var b=document.getElementById('dlBtn');var old=b.textContent;b.textContent='جارٍ تجهيز الملف…';b.disabled=true;
 function done(){b.textContent=old;b.disabled=false}
 function fail(){b.textContent='تعذّر التحميل — استخدم زر الطباعة';b.disabled=false}
-function run(){try{html2pdf().set({margin:10,filename:'فاتورة-${esc(v.number || v.slug)}.pdf',image:{type:'jpeg',quality:0.98},html2canvas:{scale:2,useCORS:true,backgroundColor:'#060c08'},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'}}).from(document.querySelector('.iv-card')).save().then(done).catch(fail)}catch(_){fail()}}
-if(window.html2pdf){run()}else{var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';s.onload=run;s.onerror=function(){var s2=document.createElement('script');s2.src='https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js';s2.onload=run;s2.onerror=fail;document.head.appendChild(s2)};document.head.appendChild(s)}}
+var LIBS=[['https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js','https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js'],['https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js','https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js']];
+function load(p){return new Promise(function(res,rej){var s=document.createElement('script');s.src=p[0];s.onload=res;s.onerror=function(){var s2=document.createElement('script');s2.src=p[1];s2.onload=res;s2.onerror=rej;document.head.appendChild(s2)};document.head.appendChild(s)})}
+function run(){try{
+  var W=794;
+  var holder=document.createElement('div');
+  holder.style.cssText='position:fixed;left:-10000px;top:0;width:'+W+'px;background:#060c08;padding:0;margin:0';
+  var clone=document.querySelector('.iv-card').cloneNode(true);
+  clone.style.width=W+'px';clone.style.maxWidth=W+'px';clone.style.margin='0';clone.style.borderRadius='0';
+  holder.appendChild(clone);document.body.appendChild(holder);
+  html2canvas(holder,{scale:2,useCORS:true,backgroundColor:'#060c08',width:W,windowWidth:W+40,scrollX:0,scrollY:0}).then(function(canvas){
+    document.body.removeChild(holder);
+    var pdf=new jspdf.jsPDF({unit:'mm',format:'a4',orientation:'portrait'});
+    var M=10,imgW=190,pxPerMm=canvas.width/imgW,pagePx=Math.floor((297-2*M)*pxPerMm);
+    var pages=Math.ceil(canvas.height/pagePx);
+    for(var i=0;i<pages;i++){
+      var h=Math.min(pagePx,canvas.height-i*pagePx);
+      var c2=document.createElement('canvas');c2.width=canvas.width;c2.height=h;
+      c2.getContext('2d').drawImage(canvas,0,i*pagePx,canvas.width,h,0,0,canvas.width,h);
+      if(i>0)pdf.addPage();
+      pdf.addImage(c2.toDataURL('image/jpeg',0.95),'JPEG',M,M,imgW,h/pxPerMm);
+    }
+    pdf.save('فاتورة-${esc(v.number || v.slug)}.pdf');done();
+  }).catch(function(e){if(holder.parentNode)document.body.removeChild(holder);fail()});
+}catch(_){fail()}}
+if(window.html2canvas&&window.jspdf){run()}else{Promise.all([load(LIBS[0]),load(LIBS[1])]).then(run).catch(fail)}}
 </script></body></html>`);
 }
 w('bill/index.html', `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
