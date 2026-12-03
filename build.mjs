@@ -74,7 +74,7 @@ const fallback = `<main id="seo-fallback" style="max-width:760px;margin:0 auto;p
 <h2>تواصل معنا</h2>
 <p><a href="mailto:support@saltplus.co" style="color:#DBB367">support@saltplus.co</a> · <a href="https://wa.me/966507808098" style="color:#DBB367">واتساب +966 50 780 8098</a></p>
 <p>المملكة العربية السعودية — جدة — حي الزهرة — مبنى رقم 46</p>
-<p><a href="/blog/" style="color:#DBB367">المدونة</a></p></main>`;
+<p><a href="/tech/" style="color:#DBB367">التقنية</a> · <a href="/blog/" style="color:#DBB367">المدونة</a></p></main>`;
 w('index.html', `<!doctype html><html lang="ar" dir="rtl"><head>${head({ title: `${NAME} | ${TAGLINE}`, desc: DESC_HOME, p: '/' })}
 ${ld(orgLd)}${ld(siteLd)}${ld(faqLd)}${css}<style>html,body{background:#030a1c;margin:0}</style></head>
 <body><div id="root">${fallback}</div><script type="module" src="/assets/${js}"></script>${trackJs}</body></html>`);
@@ -224,7 +224,7 @@ article.post figure.inline figcaption{margin-top:.7em;font-size:.72em;line-heigh
 const figs = (h) => h.replace(/<p>\s*<img ([^>]*?)alt="([^"]*)"([^>]*?)>\s*<\/p>/g, (m, a, alt, b) => `<figure class="inline"><img ${a}alt="${alt}"${b} loading="lazy">${alt ? `<figcaption>${alt}</figcaption>` : ''}</figure>`);
 const metaCol = (p) => `<aside class="metacol" aria-label="معلومات المقال"><dl><dt>تاريخ النشر</dt><dd>${fmt(p.date)}</dd><dt>الكاتب</dt><dd>فريق ${NAME}</dd><dt>وقت القراءة</dt><dd>${p.mins <= 1 ? 'دقيقة واحدة' : p.mins === 2 ? 'دقيقتان' : p.mins + ' دقائق'}</dd></dl></aside>`;
 const progressJs = `<script>(function(){var b=document.querySelector('.progress i');if(!b)return;function f(){var h=document.documentElement;var m=h.scrollHeight-h.clientHeight;b.style.width=(m>0?Math.min(100,h.scrollTop/m*100):0)+'%'}addEventListener('scroll',f,{passive:true});f()})();</script>`;
-const hdr = (cur) => `<header class="site"><a href="/" aria-label="Salt Plus، الرئيسية"><img src="/logo.png" alt="Salt Plus" width="120" height="44"></a><nav aria-label="القائمة الرئيسية"><a href="/">الرئيسية</a><a href="/blog/"${cur ? ' aria-current="page"' : ''}>المدونة</a><a href="https://wa.me/966507808098" rel="noopener">تواصل معنا</a></nav></header>`;
+const hdr = (cur) => `<header class="site"><a href="/" aria-label="Salt Plus، الرئيسية"><img src="/logo.png" alt="Salt Plus" width="120" height="44"></a><nav aria-label="القائمة الرئيسية"><a href="/">الرئيسية</a><a href="/tech/"${cur === 'tech' ? ' aria-current="page"' : ''}>التقنية</a><a href="/blog/"${cur === true ? ' aria-current="page"' : ''}>المدونة</a><a href="https://wa.me/966507808098" rel="noopener">تواصل معنا</a></nav></header>`;
 const ftr = `<footer class="site"><p>${NAME} — ${TAGLINE}</p><p><a href="mailto:support@saltplus.co">support@saltplus.co</a> · <a href="https://wa.me/966507808098">واتساب</a></p></footer>`;
 const cta = `<aside class="cta"><strong>هل تريد خطة نمو لمشروعك؟</strong><p>ابدأ بمحادثة عن هدفك أو التحدي الذي تواجهه.</p><a class="btn" href="https://wa.me/966507808098" rel="noopener">تواصل عبر واتساب</a></aside>`;
 
@@ -247,11 +247,156 @@ for (const p of posts) {
 ${others.length ? `<section><h2 class="sec">مقالات ذات صلة</h2><div class="grid">${others.map((o) => `<a class="card" href="/blog/${o.slug}/"><h2>${esc(o.title)}</h2><p>${esc(o.desc)}</p><span class="more">اقرأ المقال ←</span></a>`).join('')}</div></section>` : ''}${cta}</main>${ftr}${trackJs}${progressJs}</body></html>`);
 }
 
+// ---------- Tech unit page ----------
+const TECH_CAPS = [
+  ['01', 'تطوير البرمجيات', 'Software Development', 'تطوير البرمجيات والحلول المخصصة لاحتياجات الشركات.', ['Custom Software Development', 'Web Applications', 'Mobile Applications', 'Enterprise Systems'], 'code', '#35c184'],
+  ['02', 'حلول الذكاء الاصطناعي', 'AI Solutions', 'توظيف الذكاء الاصطناعي لتحويل البيانات والمعرفة إلى أدوات وقرارات وحلول عملية.', ['AI Agents', 'AI-Powered Applications', 'Intelligent Assistants', 'AI Integration'], 'ai', '#9b8cf2'],
+  ['03', 'الأتمتة', 'Automation', 'تقليل الأعمال اليدوية وربط الأنظمة وتحسين كفاءة التشغيل.', ['Business Process Automation', 'Workflow Automation', 'API Integrations', 'CRM & Operational Automation'], 'gear', '#d4a94e'],
+  ['04', 'المنصات الرقمية', 'Digital Platforms', 'بناء منصات رقمية متكاملة لإدارة الخدمات والعملاء والعمليات.', ['SaaS Platforms', 'Management Systems', 'Customer Portals', 'Multi-Tenant Platforms'], 'grid', '#5eb8e8'],
+  ['05', 'التحول الرقمي', 'Digital Transformation', 'مساعدة الشركات على تطوير بنيتها الرقمية والانتقال إلى عمليات أكثر تكاملاً.', ['Digital Strategy', 'System Modernization', 'Technology Consulting', 'Digital Infrastructure'], 'trend', '#e8965e'],
+];
+const TECH_ICONS = {
+  code: '<polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>',
+  ai: '<circle cx="12" cy="12" r="3"/><circle cx="12" cy="4" r="1.6"/><circle cx="20" cy="12" r="1.6"/><circle cx="12" cy="20" r="1.6"/><circle cx="4" cy="12" r="1.6"/><line x1="12" y1="5.6" x2="12" y2="9"/><line x1="18.4" y1="12" x2="15" y2="12"/><line x1="12" y1="18.4" x2="12" y2="15"/><line x1="5.6" y1="12" x2="9" y2="12"/>',
+  gear: '<circle cx="12" cy="12" r="3.2"/><line x1="12" y1="2.5" x2="12" y2="5.5"/><line x1="12" y1="18.5" x2="12" y2="21.5"/><line x1="2.5" y1="12" x2="5.5" y2="12"/><line x1="18.5" y1="12" x2="21.5" y2="12"/><line x1="5.3" y1="5.3" x2="7.4" y2="7.4"/><line x1="16.6" y1="16.6" x2="18.7" y2="18.7"/><line x1="18.7" y1="5.3" x2="16.6" y2="7.4"/><line x1="7.4" y1="16.6" x2="5.3" y2="18.7"/>',
+  grid: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+  trend: '<polyline points="3 17 9 11 13 15 21 7"/><polyline points="15 7 21 7 21 13"/>',
+};
+const techIcon = (k) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TECH_ICONS[k]}</svg>`;
+const TECH_BUILD = [
+  ['أنظمة إدارة الشركات والعمليات', 'Business Management Systems', 'أنظمة تنظّم العمليات اليومية وتجمع بيانات الشركة في مكان واحد.'],
+  ['تطبيقات الهاتف والخدمات الرقمية', 'Mobile Applications', 'تطبيقات تقدّم خدمات الشركة لعملائها وفرقها على الهاتف.'],
+  ['منتجات مدعومة بالذكاء الاصطناعي', 'AI-Powered Products', 'منتجات وحلول تستفيد من الذكاء الاصطناعي في أداء مهامها.'],
+  ['منصات تحليل البيانات ودعم القرار', 'Data & Analytics Platforms', 'منصات تحوّل البيانات إلى مؤشرات تساعد على اتخاذ القرار.'],
+];
+const TECH_STEPS = [
+  ['Discover', 'نفهم', 'نفهم نشاطك وتحدياتك واحتياجاتك الحقيقية.'],
+  ['Design', 'نصمّم', 'نصمّم الحل والتجربة والبنية التقنية.'],
+  ['Develop', 'نطوّر', 'نطوّر المنتج وننفّذ التكاملات المطلوبة.'],
+  ['Deploy', 'نُطلق', 'نختبر الحل ونطلقه في بيئة التشغيل.'],
+  ['Evolve', 'نُطوّر باستمرار', 'نتابع الأداء ونطوّر الحل مع نمو أعمالك.'],
+];
+const TECH_AUD = ['الشركات التي تحتاج إلى نظام لإدارة عملياتها.', 'الشركات التي تريد تطوير تطبيق أو منصة رقمية.', 'المؤسسات التي ترغب في إدخال الذكاء الاصطناعي إلى أعمالها.', 'الشركات التي تعاني من العمليات اليدوية وتكرار المهام.', 'رواد الأعمال الذين يريدون تحويل فكرة إلى منتج تقني.', 'الشركات التي تحتاج إلى تحديث أنظمتها وبنيتها الرقمية.'];
+const TECH_UNITS = [['المطاعم والضيافة', 'F&B Growth'], ['الأعمال والتجارة الإلكترونية', 'Business Growth'], ['المؤثرون', 'Influencer Marketing'], ['التقنية', 'Technology Solutions']];
+const TECH_TITLE = `التقنية | تطوير البرمجيات والذكاء الاصطناعي والأتمتة | ${NAME} TECH`;
+const TECH_DESC = 'Salt Plus TECH وحدة تقنية متخصصة: تطوير البرمجيات والتطبيقات، وحلول الذكاء الاصطناعي، وأتمتة العمليات، والمنصات الرقمية، والتحول الرقمي للشركات.';
+const fontsTech = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">';
+const techCss = `<style>
+:root{--dk:#060c08;--cr:#f5f1e9;--gr:#007948;--grt:#35c184}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--dk);color:var(--cr);font-family:'IBM Plex Sans Arabic',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;line-height:1.9;font-size:18px;-webkit-font-smoothing:antialiased}
+a{color:var(--grt)}
+:focus-visible{outline:2px solid var(--grt);outline-offset:3px}
+header.site{display:flex;align-items:center;justify-content:space-between;padding:12px clamp(16px,4vw,40px);border-bottom:1px solid rgba(245,241,232,.12);position:sticky;top:0;z-index:5;background:rgba(6,12,8,.88);backdrop-filter:blur(10px)}
+header.site img{height:44px;width:auto;display:block}header.site nav{display:flex;gap:clamp(14px,3vw,28px)}
+header.site nav a{color:var(--cr);text-decoration:none;font-weight:500;font-size:16px;padding:10px 2px;min-height:44px;display:inline-flex;align-items:center;border-bottom:2px solid transparent}
+header.site nav a:hover{color:var(--grt)}header.site nav a[aria-current]{color:var(--grt);border-bottom-color:var(--grt)}
+.crumbs{font-size:14px;color:rgba(245,241,232,.5);margin-bottom:34px}.crumbs a{color:rgba(245,241,232,.5);text-decoration:none}.crumbs a:hover{color:var(--grt)}
+.band{padding:clamp(64px,9vw,120px) 0}
+.band.dk{background:var(--dk);color:var(--cr)}
+.band.cr{background:var(--cr);color:var(--dk)}
+.band.gr{background:var(--gr);color:var(--cr)}
+.wrap{max-width:1200px;margin:0 auto;padding:0 clamp(20px,5vw,48px)}
+.kick{display:flex;align-items:center;justify-content:center;gap:14px;direction:ltr;margin-bottom:22px}
+.kn{font-family:'Space Grotesk',system-ui,sans-serif;font-weight:500;font-size:13px;letter-spacing:.08em;border:1px solid currentColor;padding:5px 9px;color:var(--gr)}
+.dk .kn{color:var(--grt)}
+.ke{font-family:'Space Grotesk',system-ui,sans-serif;font-weight:700;font-size:13px;letter-spacing:.24em;text-transform:uppercase;color:var(--gr)}
+.dk .ke{color:var(--grt)}
+.band h2{font-size:clamp(32px,5vw,64px);line-height:1.35;font-weight:700;margin:0 auto 16px;text-align:center;max-width:16em;letter-spacing:-.01em}
+.sub{font-size:clamp(17px,2vw,20px);line-height:1.95;text-align:center;max-width:42em;margin:0 auto 48px}
+.cr .sub{color:rgba(6,12,8,.62)}
+.dk .sub{color:rgba(245,241,232,.66)}
+.hero{position:relative;overflow:hidden;padding:clamp(64px,9vw,120px) 0 clamp(72px,10vw,130px)}
+.hero::before{content:"";position:absolute;inset:0;z-index:1;background-image:linear-gradient(rgba(245,241,232,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(245,241,232,.05) 1px,transparent 1px);background-size:72px 72px;-webkit-mask-image:radial-gradient(ellipse at 50% 0%,#000 25%,transparent 78%);mask-image:radial-gradient(ellipse at 50% 0%,#000 25%,transparent 78%)}
+.hero .wrap{position:relative;z-index:2;text-align:center}
+.hero h1{font-size:clamp(42px,8vw,104px);line-height:1.25;font-weight:700;margin:0 auto .35em;max-width:12em;letter-spacing:-.01em}
+.hero .en{display:block;direction:ltr;font-family:'Space Grotesk',system-ui,sans-serif;font-weight:500;font-size:clamp(15px,1.9vw,21px);letter-spacing:.06em;color:var(--grt);margin-bottom:26px}
+.hero .lead{font-size:clamp(18px,2.2vw,22px);line-height:2;color:rgba(245,241,232,.75);max-width:42em;margin:0 auto 36px}
+.t-actions{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;min-height:52px;background:var(--gr);color:var(--cr);font-weight:700;font-size:17px;padding:13px 32px;border-radius:999px;text-decoration:none;border:1px solid var(--gr)}
+.btn:hover{background:#00955a;border-color:#00955a}
+.btn.ghost{background:transparent;color:var(--cr);border-color:rgba(245,241,232,.4)}
+.btn.ghost:hover{border-color:var(--cr);background:transparent}
+.btn.lite{background:var(--cr);color:var(--gr);border-color:var(--cr)}
+.btn.lite:hover{background:#fff;border-color:#fff}
+.t-msgs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid rgba(6,12,8,.16)}
+.t-msgs div{padding:26px 28px;border-bottom:1px solid rgba(6,12,8,.16);font-size:19px;line-height:1.9}
+.t-msgs b{color:var(--gr)}
+.t-caps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.t-caps .t-card{padding:24px}
+.t-build{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.t-card{border:1px solid rgba(245,241,232,.16);padding:30px;background:transparent;transition:border-color .2s}
+.dk .t-card:hover{border-color:var(--grt)}
+.cr .t-card{border-color:rgba(6,12,8,.18)}
+.cr .t-card:hover{border-color:var(--gr)}
+.t-ic{display:block;margin-bottom:16px}
+.t-ic svg{width:38px;height:38px;display:block}
+.hero::after{content:"";position:absolute;inset:0;background:url('/tech/gulf-tech.webp') center 30%/cover no-repeat;opacity:.32;pointer-events:none}
+.t-card .n{display:block;direction:ltr;text-align:start;font-family:'Space Grotesk',system-ui,sans-serif;font-weight:500;font-size:14px;letter-spacing:.2em;color:var(--grt)}
+.cr .t-card .n{color:var(--gr)}
+.t-card h3{margin:14px 0 2px;font-size:21px;line-height:1.5}
+.t-card .en{direction:ltr;text-align:start;font-family:'Space Grotesk',system-ui,sans-serif;font-weight:500;font-size:13px;letter-spacing:.08em;margin-bottom:14px}
+.dk .t-card .en{color:rgba(245,241,232,.5)}
+.cr .t-card .en{color:rgba(6,12,8,.5)}
+.t-card p{margin:0 0 16px;font-size:17px;line-height:1.9}
+.dk .t-card p{color:rgba(245,241,232,.72)}
+.cr .t-card p{color:rgba(6,12,8,.68)}
+.t-chips{display:flex;flex-wrap:wrap;gap:8px;direction:ltr;list-style:none;padding:0;margin:0}
+.t-chips li{font-family:'Space Grotesk',system-ui,sans-serif;font-weight:500;font-size:12.5px;color:var(--grt);border:1px solid rgba(245,241,232,.2);border-radius:999px;padding:7px 12px}
+.cr .t-chips li{color:var(--gr);border-color:rgba(6,12,8,.2)}
+.t-steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;border-top:1px solid rgba(245,241,232,.16);list-style:none;padding:0;margin:0}
+.t-steps li{padding:26px 18px;border-inline-start:1px solid rgba(245,241,232,.16)}
+.t-steps .k{display:block;direction:ltr;text-align:start;font-family:'Space Grotesk',system-ui,sans-serif;font-weight:700;font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:var(--grt);margin-bottom:12px}
+.t-steps .k b{display:block;font-weight:500;font-size:12px;color:rgba(245,241,232,.4);margin-bottom:6px;letter-spacing:.14em}
+.t-steps h3{margin:0 0 8px;font-size:21px}
+.t-steps p{margin:0;font-size:15.5px;line-height:1.85;color:rgba(245,241,232,.66)}
+.t-aud{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px;list-style:none;padding:0;margin:0;border-top:1px solid rgba(6,12,8,.16)}
+.t-aud li{position:relative;padding:20px 26px 20px 0;border-bottom:1px solid rgba(6,12,8,.16);color:rgba(6,12,8,.78);font-size:17.5px;padding-inline-start:26px;padding-inline-end:0}
+.t-aud li::before{content:"";position:absolute;inset-inline-start:0;top:30px;width:9px;height:9px;background:var(--gr)}
+.t-units{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:0 0 32px}
+.t-units div{border:1px solid rgba(245,241,232,.16);padding:24px}
+.t-units .on{border-color:var(--grt);background:rgba(53,193,132,.08)}
+.t-units b{display:block;font-size:20px;margin-bottom:6px}
+.t-units span{display:block;direction:ltr;text-align:start;font-family:'Space Grotesk',system-ui,sans-serif;font-weight:500;font-size:12.5px;letter-spacing:.08em;color:rgba(245,241,232,.5)}
+.t-note{max-width:44em;margin:0 auto;text-align:center;color:rgba(245,241,232,.66);font-size:17px;line-height:1.95}
+.cta-band{text-align:center}
+.cta-band .kick .ke{color:var(--cr)}
+.cta-band h2{color:var(--cr)}
+.cta-band p{font-size:clamp(17px,2vw,20px);color:rgba(245,241,233,.85);max-width:38em;margin:0 auto 36px}
+.cta-band .btn.ghost{border-color:rgba(245,241,233,.55);color:var(--cr)}
+.cta-band .btn.ghost:hover{border-color:var(--cr)}
+footer.site{border-top:1px solid rgba(245,241,232,.12);padding:34px 20px;text-align:center;color:rgba(245,241,232,.5);font-size:15px;background:var(--dk)}
+footer.site a{color:var(--grt);text-decoration:none}
+@media(max-width:900px){
+.t-caps,.t-build,.t-units,.t-msgs,.t-aud{grid-template-columns:1fr}
+
+.t-steps{grid-template-columns:1fr}
+.t-steps li{border-inline-start:0;border-bottom:1px solid rgba(245,241,232,.16);padding:22px 4px}
+header.site img{height:38px}
+}
+@media(max-width:600px){body{font-size:17px}}
+</style>`;
+const kick = (n, en) => `<div class="kick">${n ? `<span class="kn">${n}</span>` : ''}<span class="ke">${en}</span></div>`;
+const techLd = { '@context': 'https://schema.org', '@type': 'Service', '@id': SITE + '/tech/#service', name: `${NAME} TECH`, url: SITE + '/tech/', description: TECH_DESC, inLanguage: 'ar', provider: { '@id': SITE + '/#organization' }, areaServed: [{ '@type': 'Country', name: 'Saudi Arabia' }, { '@type': 'Country', name: 'Egypt' }], hasOfferCatalog: { '@type': 'OfferCatalog', name: 'التخصصات التقنية', itemListElement: TECH_CAPS.map((c) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: c[1], alternateName: c[2], description: c[3] } })) } };
+const techBc = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'الرئيسية', item: SITE + '/' }, { '@type': 'ListItem', position: 2, name: 'التقنية', item: SITE + '/tech/' }] };
+w('tech/index.html', `<!doctype html><html lang="ar" dir="rtl"><head>${head({ title: TECH_TITLE, desc: TECH_DESC, p: '/tech/', img: '/tech/gulf-tech.webp', extra: fontsTech })}${ld(orgLd)}${ld(techLd)}${ld(techBc)}${techCss}</head>
+<body>${hdr('tech')}<main>
+<section class="band dk hero"><div class="wrap"><nav class="crumbs" aria-label="مسار التصفح"><a href="/">الرئيسية</a> › التقنية</nav>${kick('', 'SALT PLUS — TECH')}<h1>تقنية تدفع الأعمال إلى الأمام</h1><span class="en">Technology that moves business forward.</span><p class="lead">نحوّل احتياجات الأعمال إلى حلول تكنولوجية ذكية، وأنظمة رقمية قابلة للنمو. نصمّم ونطوّر البرمجيات، ونبني المنصات الرقمية، ونوظّف الذكاء الاصطناعي والأتمتة لمساعدة الشركات على تحسين عملياتها، وتطوير خدماتها، وتحقيق نمو أكثر كفاءة.</p><div class="t-actions"><a class="btn" href="https://wa.me/966507808098" rel="noopener">ابدأ مشروعك التقني</a><a class="btn ghost" href="#capabilities">تعرّف على تخصصاتنا</a></div></div></section>
+<section class="band cr"><div class="wrap">${kick('01', 'The Challenge')}<h2>نبدأ من التحدي، لا من الأداة</h2><p class="sub">وحدة Tech متخصصة ومستقلة ضمن Salt Plus. تخدم الشركات والعملاء الخارجيين، وتدعم كذلك تطوير الأنظمة الداخلية لوحدات Salt Plus الأخرى.</p>
+<div class="t-msgs"><div>لديك فكرة؟ <b>نبنيها.</b></div><div>لديك عمليات معقدة؟ <b>نؤتمتها.</b></div><div>لديك شركة تحتاج إلى أنظمة؟ <b>نطوّرها.</b></div><div>لديك تحدٍّ لا يحلّه الحل التقليدي؟ <b>نصمّم لك حلاً تقنياً يناسبه.</b></div></div></div></section>
+<section class="band dk" id="capabilities"><div class="wrap">${kick('02', 'Our Capabilities')}<h2>التخصصات الأساسية</h2><p class="sub">خمسة تخصصات تقنية نقدّمها فعلياً لعملائنا.</p><div class="t-caps">${TECH_CAPS.map(([n, ar, en, d, tags, ic, col]) => `<article class="t-card"><span class="t-ic" style="color:${col}">${techIcon(ic)}</span><span class="n" style="color:${col}">${n}</span><h3>${ar}</h3><div class="en">${en}</div><p>${d}</p><ul class="t-chips">${tags.map((t) => `<li>${t}</li>`).join('')}</ul></article>`).join('')}</div></div></section>
+<section class="band cr"><div class="wrap">${kick('03', 'What We Build')}<h2>ماذا نبني؟</h2><p class="sub">أنواع المنتجات والأنظمة التي نطوّرها لعملائنا.</p><div class="t-build">${TECH_BUILD.map(([ar, en, d]) => `<article class="t-card"><h3>${ar}</h3><div class="en">${en}</div><p>${d}</p></article>`).join('')}</div></div></section>
+<section class="band dk"><div class="wrap">${kick('04', 'How We Work')}<h2>طريقة العمل</h2><p class="sub">لا نكتفي بتسلّم المتطلبات وتسليم الشيفرة. نرافقك من فهم المشكلة إلى التطوير والتشغيل.</p><ol class="t-steps">${TECH_STEPS.map(([en, ar, d], i) => `<li><span class="k"><b>0${i + 1}</b>${en}</span><h3>${ar}</h3><p>${d}</p></li>`).join('')}</ol></div></section>
+<section class="band cr"><div class="wrap">${kick('05', 'Who We Work With')}<h2>لمن نعمل؟</h2><p class="sub">نعمل مع الشركات والمؤسسات ورواد الأعمال في مراحل مختلفة من النمو.</p><ul class="t-aud">${TECH_AUD.map((a) => `<li>${a}</li>`).join('')}</ul></div></section>
+<section class="band dk"><div class="wrap">${kick('06', 'Integrated Growth Partner')}<h2>Tech ضمن منظومة Salt Plus</h2><p class="sub">وحدة مستقلة تجارياً، ومتصلة بالوحدات الأخرى ضمن منظومة نمو واحدة.</p><div class="t-units">${TECH_UNITS.map(([ar, en], i) => `<div${i === 3 ? ' class="on"' : ''}><b>${ar}</b><span>${en}</span></div>`).join('')}</div><p class="t-note">تدعم Tech الوحدات الأخرى بالأنظمة والأتمتة والذكاء الاصطناعي، وتحتفظ باستقلالها التجاري وخدماتها للعملاء الخارجيين.</p></div></section>
+<section class="band gr cta-band"><div class="wrap">${kick('', "LET'S BUILD YOUR NEXT SOLUTION")}<h2>لنبنِ حلّك التقني القادم</h2><p>حدّثنا عن فكرتك أو التحدي الذي تواجهه، ونحدد معاً الخطوة المناسبة.</p><div class="t-actions"><a class="btn lite" href="https://wa.me/966507808098" rel="noopener">تواصل عبر واتساب</a><a class="btn ghost" href="mailto:support@saltplus.co">support@saltplus.co</a></div></div></section>
+</main>${ftr}${trackJs}</body></html>`);
+
 // ---------- Discovery files ----------
 const live = posts.filter((p) => !p.draft);
-const urls = [{ u: '/', d: new Date() }, { u: '/blog/', d: live[0]?.date || new Date() }, ...live.map((p) => ({ u: `/blog/${p.slug}/`, d: p.date }))];
+const urls = [{ u: '/', d: new Date() }, { u: '/tech/', d: new Date() }, { u: '/blog/', d: live[0]?.date || new Date() }, ...live.map((p) => ({ u: `/blog/${p.slug}/`, d: p.date }))];
 w('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map((x) => `<url><loc>${SITE}${x.u}</loc><lastmod>${iso(x.d)}</lastmod></url>`).join('')}</urlset>`);
 w('rss.xml', `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>مدونة ${NAME}</title><link>${SITE}/blog/</link><description>${esc(DESC_HOME)}</description><language>ar</language>${live.map((p) => `<item><title>${esc(p.title)}</title><link>${SITE}/blog/${p.slug}/</link><guid>${SITE}/blog/${p.slug}/</guid><pubDate>${p.date.toUTCString()}</pubDate><description>${esc(p.desc)}</description></item>`).join('')}</channel></rss>`);
 w('robots.txt', NOINDEX ? 'User-agent: *\nDisallow: /\n' : `User-agent: *\nAllow: /\nDisallow: /admin/\n\n# AI search and answer crawlers are allowed deliberately.\nUser-agent: OAI-SearchBot\nAllow: /\nUser-agent: ChatGPT-User\nAllow: /\nUser-agent: PerplexityBot\nAllow: /\nUser-agent: Google-Extended\nAllow: /\nUser-agent: ClaudeBot\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
-w('llms.txt', `# ${NAME}\n\n> ${NAME} (سولت بلس) is an integrated growth partner for businesses in Egypt and Saudi Arabia. It combines business strategy, data analysis, marketing and technology across four areas: restaurants and hospitality, business and e-commerce, influencers, and technology.\n\n## Pages\n- [Home](${SITE}/): services, markets and collaboration models\n- [Blog](${SITE}/blog/): articles on business growth, marketing and technology\n\n## Contact\n- Email: support@saltplus.co\n- WhatsApp: https://wa.me/966507808098\n- Address: Jeddah, Saudi Arabia (Al Zahra district, building 46)\n\n## Posts\n${live.map((p) => `- [${p.title}](${SITE}/blog/${p.slug}/): ${p.desc}`).join('\n')}\n`);
+w('llms.txt', `# ${NAME}\n\n> ${NAME} (سولت بلس) is an integrated growth partner for businesses in Egypt and Saudi Arabia. It combines business strategy, data analysis, marketing and technology across four areas: restaurants and hospitality, business and e-commerce, influencers, and technology.\n\n## Pages\n- [Home](${SITE}/): services, markets and collaboration models\n- [Tech](${SITE}/tech/): technology unit: software development, AI solutions, automation, digital platforms and digital transformation\n- [Blog](${SITE}/blog/): articles on business growth, marketing and technology\n\n## Contact\n- Email: support@saltplus.co\n- WhatsApp: https://wa.me/966507808098\n- Address: Jeddah, Saudi Arabia (Al Zahra district, building 46)\n\n## Posts\n${live.map((p) => `- [${p.title}](${SITE}/blog/${p.slug}/): ${p.desc}`).join('\n')}\n`);
 console.log('built', posts.length, 'posts (drafts shown:', PREVIEW, ')');
