@@ -13,7 +13,7 @@ collections:
     folder: content/blog
     create: true
     extension: md
-    slug: "{{slug}}"
+    slug: "{{fields.slug}}"
     fields:
       - { label: العنوان, name: title, widget: string }
       - { label: الرابط (slug بالإنجليزية، بحروف صغيرة وشرطات), name: slug, widget: string, pattern: ['^[a-z0-9]+(-[a-z0-9]+)*$', 'استخدم حروفاً إنجليزية صغيرة وأرقاماً وشرطات فقط'] }
@@ -29,7 +29,7 @@ collections:
     folder: content/invoices
     create: true
     extension: md
-    slug: "{{slug}}"
+    slug: "{{fields.slug}}"
     fields:
       - { label: "معرّف الفاتورة (Billing ID) — حروف إنجليزية صغيرة وأرقام وشرطات، واستخدم معرّفاً يصعب تخمينه مثل sp-8k2x-401", name: slug, widget: string, pattern: ['^[a-z0-9]+(-[a-z0-9]+)+$', 'حروف إنجليزية صغيرة وأرقام وشرطات فقط، ولا تستخدم أرقاماً متسلسلة'] }
       - { label: رقم الفاتورة الظاهر للعميل, name: number, widget: string }
