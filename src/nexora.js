@@ -3835,7 +3835,7 @@ return Hh("div",{className:"nx-root",ref:y,style:{height:t},onPointerMove:V,onPo
     Hh("div",{className:"nx-ctl",role:"group","aria-label":"تصفّح المجالات"},Hh("button",{type:"button",onClick:()=>H(-1),"aria-label":"المجال السابق"},"▸"),Hh("span",null,Vs[N][2]),Hh("button",{type:"button",onClick:()=>H(1),"aria-label":"المجال التالي"},"◂")),
     Hh("div",{className:"nx-hstrip",role:"group","aria-label":"شعارات عملاء وشركاء سولت بلس"},Hh("div",{className:"nx-mtrack"},[0,1].map(copy=>(window.__saltLogos||[]).map(l=>Hh("span",{className:"nx-mlogo",key:copy+l.id,"aria-hidden":copy?"true":undefined},Hh("img",{src:l.src,alt:copy?"":(l.name||"شعار عميل"),draggable:!1,style:{aspectRatio:l.w+"/"+l.h}})))))),
     Hh("div",{className:"nx-ask"},Hh("p",{className:"nx-q"},"ماذا تبحث عنه؟"),
-     Hh("ul",null,LOOK.map(([A,W])=>Hh("li",{key:A},Hh("button",{type:"button",onClick:()=>B(UNITS[W].k)},"← "+A)))),
+     Hh("ul",null,LOOK.map(([A,W])=>Hh("li",{key:A},Hh("button",{type:"button",onClick:()=>B(UNITS[W].k)},"← "+A))).concat(Hh("li",{key:"bill"},Hh("button",{type:"button",onClick:()=>{location.href="/bill/"}},"← الفواتير")))),
      Hh("button",{type:"button",className:"nx-pill",onClick:()=>ye(!le)},"اسأل عن Salt Plus")),
     le&&Hh("div",{className:"nx-glass nx-askbox",role:"dialog","aria-label":"أسئلة سريعة"},Hh("b",null,"أسئلة سريعة"),Hh("small",null,"إجابات جاهزة فقط، لا يوجد ذكاء اصطناعي مباشر هنا."),ASK.map(([A,W],se)=>Hh("button",{type:"button",key:A,className:re===se?"on":"",onClick:()=>K(se)},A)),re>=0&&Hh("p",null,ASK[re][1]))))),
  q&&Hh("div",{className:"nx-portal","aria-hidden":"true"}),
