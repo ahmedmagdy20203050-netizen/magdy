@@ -394,11 +394,93 @@ w('tech/index.html', `<!doctype html><html lang="ar" dir="rtl"><head>${head({ ti
 <section class="band gr cta-band"><div class="wrap">${kick('', "LET'S BUILD YOUR NEXT SOLUTION")}<h2>لنبنِ حلّك التقني القادم</h2><p>حدّثنا عن فكرتك أو التحدي الذي تواجهه، ونحدد معاً الخطوة المناسبة.</p><div class="t-actions"><a class="btn lite" href="https://wa.me/966507808098" rel="noopener">تواصل عبر واتساب</a><a class="btn ghost" href="mailto:support@saltplus.co">support@saltplus.co</a></div></div></section>
 </main>${ftr}${trackJs}</body></html>`);
 
+// ---------- Invoices (/bill/) ----------
+// Invoices are never indexed and never listed: each lives only at its unguessable ID URL.
+const INV_DIR = 'content/invoices';
+const CUR = { EGP: 'جنيه مصري', SAR: 'ريال سعودي', USD: 'دولار أمريكي', EUR: 'يورو', AED: 'درهم إماراتي', KWD: 'دينار كويتي' };
+const INV_STATUS = { due: ['مستحقة', '#d4a94e'], paid: ['مدفوعة', '#35c184'], canceled: ['ملغاة', '#8a8f8c'] };
+const money = (n, c) => `${Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${CUR[c] || c}`;
+const invoices = fs.existsSync(INV_DIR) ? fs.readdirSync(INV_DIR).filter((f) => f.endsWith('.md')).map((f) => {
+  const { data } = matter(fs.readFileSync(path.join(INV_DIR, f), 'utf8'));
+  return { slug: f.replace(/\.md$/, ''), ...data, items: Array.isArray(data.items) ? data.items : [] };
+}).filter((v) => !v.draft) : [];
+const invCss = `<style>
+body{margin:0;background:#060c08;color:#f5f1e9;font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;line-height:1.9;font-size:17px;-webkit-font-smoothing:antialiased}
+.iv-wrap{max-width:820px;margin:0 auto;padding:clamp(24px,5vw,56px) 20px}
+.iv-card{background:#f5f1e9;color:#060c08;border-radius:20px;overflow:hidden}
+.iv-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:34px clamp(22px,5vw,44px);border-bottom:2px solid #060c08}
+.iv-head img{height:44px;width:auto}
+.iv-head h1{margin:6px 0 0;font-size:30px}
+.iv-meta{text-align:end;font-size:14.5px;color:rgba(6,12,8,.65)}
+.iv-badge{display:inline-block;font-weight:700;font-size:13.5px;border-radius:999px;padding:4px 14px;margin-top:8px}
+.iv-parties{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:26px clamp(22px,5vw,44px)}
+.iv-parties h2{font-size:13px;letter-spacing:.12em;color:#007948;margin:0 0 8px;text-transform:uppercase}
+.iv-parties p{margin:0;font-size:15.5px;color:rgba(6,12,8,.8)}
+.iv-parties b{color:#060c08}
+table.iv-items{width:calc(100% - 2*clamp(22px,5vw,44px));margin:0 clamp(22px,5vw,44px);border-collapse:collapse}
+.iv-items th{background:#060c08;color:#f5f1e9;font-size:14px;padding:12px 14px;text-align:start}
+.iv-items th:last-child,.iv-items td:last-child{text-align:end}
+.iv-items td{padding:12px 14px;border-bottom:1px solid rgba(6,12,8,.14);font-size:15.5px}
+.iv-totals{margin:22px clamp(22px,5vw,44px) 0;padding-bottom:8px;display:grid;gap:6px;justify-items:end}
+.iv-totals .row{display:flex;gap:26px;font-size:15.5px;color:rgba(6,12,8,.75)}
+.iv-totals .grand{margin-top:8px;background:#007948;color:#f5f1e9;border-radius:12px;padding:12px 22px;font-size:20px;font-weight:700;display:flex;gap:26px}
+.iv-notes{margin:18px clamp(22px,5vw,44px) 0;padding:14px 18px;border-inline-start:4px solid #007948;background:rgba(0,121,72,.07);font-size:15px;color:rgba(6,12,8,.78)}
+.iv-foot{padding:26px clamp(22px,5vw,44px) 34px;text-align:center;font-size:14px;color:rgba(6,12,8,.6)}
+.iv-actions{display:flex;gap:12px;justify-content:center;margin:26px 0 8px}
+.iv-btn{background:#007948;color:#f5f1e9;border:1px solid #007948;border-radius:999px;padding:11px 26px;font-family:inherit;font-size:15.5px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block}
+.iv-btn.ghost{background:transparent;color:#f5f1e9;border-color:rgba(245,241,232,.4)}
+@media(max-width:640px){.iv-parties{grid-template-columns:1fr}.iv-head{flex-direction:column}}
+@media print{body{background:#fff}.iv-actions{display:none}.iv-card{border-radius:0}}
+</style>`;
+for (const v of invoices) {
+  const sub = v.items.reduce((a, it) => a + Number(it.amount || 0), 0);
+  const disc = Number(v.discount || 0);
+  const tax = Math.max(0, sub - disc) * (Number(v.tax || 0) / 100);
+  const total = sub - disc + tax;
+  const [stLabel, stColor] = INV_STATUS[v.status] || INV_STATUS.due;
+  const fdate = (d) => d ? new Date(d).toLocaleDateString('ar-EG', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' }) : '';
+  w(`bill/${v.slug}/index.html`, `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>فاتورة ضريبية ${esc(v.number || v.slug)} | ${NAME}</title>
+<meta name="description" content="فاتورة ضريبية صادرة من ${NAME}">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="/logo.png">${invCss}</head>
+<body><div class="iv-wrap"><div class="iv-card">
+<div class="iv-head"><div><img src="/logo.png" alt="${NAME}"><h1>فاتورة ضريبية</h1></div><div class="iv-meta"><div>رقم الفاتورة: <b dir="ltr">${esc(v.number || v.slug)}</b></div><div>التاريخ: ${fdate(v.date)}</div>${v.due ? `<div>تاريخ الاستحقاق: ${fdate(v.due)}</div>` : ''}<br><span class="iv-badge" style="background:${stColor}22;color:${stColor};border:1px solid ${stColor}">${stLabel}</span></div></div>
+<div class="iv-parties"><div><h2>من</h2><p><b>${NAME} — سولت بلس</b><br>support@saltplus.co<br>واتساب: <span dir="ltr">+966 50 780 8098</span><br>المملكة العربية السعودية — جدة${v.seller_vat ? `<br>الرقم الضريبي: <b dir="ltr">${esc(v.seller_vat)}</b>` : ''}</p></div><div><h2>إلى</h2><p><b>${esc(v.client || '')}</b>${v.client_org ? `<br>${esc(v.client_org)}` : ''}${v.client_vat ? `<br>الرقم الضريبي: <b dir="ltr">${esc(v.client_vat)}</b>` : ''}</p></div></div>
+<table class="iv-items"><thead><tr><th>البيان</th><th>المبلغ</th></tr></thead><tbody>${v.items.map((it) => `<tr><td>${esc(it.description || '')}</td><td dir="ltr">${money(it.amount, v.currency)}</td></tr>`).join('')}</tbody></table>
+<div class="iv-totals"><div class="row"><span>المجموع الفرعي</span><b dir="ltr">${money(sub, v.currency)}</b></div>${disc ? `<div class="row"><span>الخصم</span><b dir="ltr">-${money(disc, v.currency)}</b></div>` : ''}${v.tax ? `<div class="row"><span>ضريبة القيمة المضافة (${Number(v.tax)}%)</span><b dir="ltr">${money(tax, v.currency)}</b></div>` : ''}<div class="grand"><span>الإجمالي</span><span dir="ltr">${money(total, v.currency)}</span></div></div>
+${v.notes ? `<div class="iv-notes">${esc(v.notes)}</div>` : ''}
+<div class="iv-foot">شكراً لتعاملكم مع ${NAME} — للاستفسار عن هذه الفاتورة: support@saltplus.co</div>
+</div><div class="iv-actions"><button class="iv-btn" onclick="window.print()">طباعة / حفظ PDF</button><a class="iv-btn ghost" href="/bill/">فاتورة أخرى</a></div></div></body></html>`);
+}
+w('bill/index.html', `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>الفواتير | ${NAME}</title>
+<meta name="description" content="عرض فاتورة صادرة من ${NAME} برقمها.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="/logo.png">${invCss}<style>
+.bill-gate{min-height:70vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px}
+.bill-gate img{height:52px;margin-bottom:18px}
+.bill-gate h1{font-size:34px;margin:0}
+.bill-gate p{color:rgba(245,241,232,.65);margin:6px 0 22px}
+.bill-form{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.bill-form input{background:rgba(245,241,232,.06);border:1px solid rgba(245,241,232,.25);border-radius:999px;color:#f5f1e9;font-family:inherit;font-size:17px;padding:12px 22px;min-width:240px;text-align:center;direction:ltr}
+.bill-form input:focus{outline:2px solid #35c184}
+.bill-err{color:#e8965e;min-height:28px;margin:12px 0 0;font-size:15px}
+</style></head>
+<body><div class="iv-wrap"><div class="bill-gate"><img src="/logo.png" alt="${NAME}"><h1>الفواتير</h1><p>أدخل معرّف الفاتورة (Billing ID) لعرضها.</p>
+<form class="bill-form" onsubmit="return go(event)"><input id="bid" autocomplete="off" placeholder="SP-XXXX" aria-label="معرّف الفاتورة"><button class="iv-btn" type="submit">عرض الفاتورة</button></form>
+<p class="bill-err" id="err" role="alert"></p><p style="margin-top:26px"><a href="/" style="color:#35c184">← العودة للرئيسية</a></p></div></div>
+<script>
+async function go(e){e.preventDefault();var id=document.getElementById('bid').value.trim().toLowerCase().replace(/[^a-z0-9-]/g,'');var err=document.getElementById('err');if(!id){err.textContent='اكتب معرّف الفاتورة أولاً.';return false}err.textContent='جارٍ البحث…';try{var r=await fetch('/bill/'+id+'/',{method:'GET'});if(r.ok){location.href='/bill/'+id+'/';return false}}catch(_){}err.textContent='لم يتم العثور على فاتورة بهذا المعرّف. تأكد من الرقم وحاول مجدداً.';return false}
+</script></body></html>`);
+
 // ---------- Discovery files ----------
 const live = posts.filter((p) => !p.draft);
 const urls = [{ u: '/', d: new Date() }, { u: '/tech/', d: new Date() }, { u: '/blog/', d: live[0]?.date || new Date() }, ...live.map((p) => ({ u: `/blog/${p.slug}/`, d: p.date }))];
 w('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map((x) => `<url><loc>${SITE}${x.u}</loc><lastmod>${iso(x.d)}</lastmod></url>`).join('')}</urlset>`);
 w('rss.xml', `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>مدونة ${NAME}</title><link>${SITE}/blog/</link><description>${esc(DESC_HOME)}</description><language>ar</language>${live.map((p) => `<item><title>${esc(p.title)}</title><link>${SITE}/blog/${p.slug}/</link><guid>${SITE}/blog/${p.slug}/</guid><pubDate>${p.date.toUTCString()}</pubDate><description>${esc(p.desc)}</description></item>`).join('')}</channel></rss>`);
-w('robots.txt', NOINDEX ? 'User-agent: *\nDisallow: /\n' : `User-agent: *\nAllow: /\nDisallow: /admin/\n\n# AI search and answer crawlers are allowed deliberately.\nUser-agent: OAI-SearchBot\nAllow: /\nUser-agent: ChatGPT-User\nAllow: /\nUser-agent: PerplexityBot\nAllow: /\nUser-agent: Google-Extended\nAllow: /\nUser-agent: ClaudeBot\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
+w('robots.txt', NOINDEX ? 'User-agent: *\nDisallow: /\n' : `User-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /bill/\n\n# AI search and answer crawlers are allowed deliberately.\nUser-agent: OAI-SearchBot\nAllow: /\nUser-agent: ChatGPT-User\nAllow: /\nUser-agent: PerplexityBot\nAllow: /\nUser-agent: Google-Extended\nAllow: /\nUser-agent: ClaudeBot\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
 w('llms.txt', `# ${NAME}\n\n> ${NAME} (سولت بلس) is an integrated growth partner for businesses across eight markets: Egypt, Saudi Arabia, Jordan, Kuwait, Germany, the United States, Libya, and the United Arab Emirates. It combines business strategy, data analysis, marketing and technology across four areas: restaurants and hospitality, business and e-commerce, influencers, and technology.\n\n## Pages\n- [Home](${SITE}/): services, markets and collaboration models\n- [Tech](${SITE}/tech/): technology unit: software development, AI solutions, automation, digital platforms and digital transformation\n- [Blog](${SITE}/blog/): articles on business growth, marketing and technology\n\n## Contact\n- Email: support@saltplus.co\n- WhatsApp: https://wa.me/966507808098\n- Address: Jeddah, Saudi Arabia (Al Zahra district, building 46)\n\n## Posts\n${live.map((p) => `- [${p.title}](${SITE}/blog/${p.slug}/): ${p.desc}`).join('\n')}\n`);
 console.log('built', posts.length, 'posts (drafts shown:', PREVIEW, ')');
