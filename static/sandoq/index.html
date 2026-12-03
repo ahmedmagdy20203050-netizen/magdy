@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="theme-color" content="#020816">
+<title>صندوق</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@500;700;800&display=swap" rel="stylesheet"><style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+.hide{display:none}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+input{font:inherit;color:inherit;width:100%;outline:none}
+.wrap{max-width:560px;margin:0 auto;position:relative}
+.msg{min-height:22px;font-size:14px}.err{color:#ff8b8b}.ok{color:#8fe8ac}
+.lk{display:block;direction:ltr;text-align:left;word-break:break-all}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.top{display:flex;align-items:flex-start}.top .out{margin-inline-start:auto}
+.th{background:center/cover no-repeat;display:flex;align-items:center;justify-content:center}
+.d{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+.t{word-break:break-word}
+.meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.del{margin-inline-start:auto}
+body{margin:0;color:#fff;font-family:'Tajawal',sans-serif;font-weight:500;line-height:1.65;min-height:100vh;background:#020816 url(bg.jpg) center top/cover fixed no-repeat}
+body:before{content:"";position:fixed;inset:0;background:linear-gradient(180deg,rgba(2,8,22,.55) 0%,rgba(2,8,22,.35) 30%,rgba(2,8,22,.88) 100%);pointer-events:none}
+.wrap{padding:30px 18px 90px}
+h1{font-weight:800;font-size:44px;line-height:1.1;margin:8px 0 2px;color:#fff;text-shadow:0 2px 24px rgba(0,0,0,.6)}
+h1:after{content:"";display:block;width:46px;height:4px;background:#DBB367;margin-top:8px;border-radius:2px}
+.sub{margin:10px 0 24px;color:#d3d9ea;font-size:16px}
+.top .out{font-size:14px;color:#cfd6ea}
+.box{margin-bottom:18px}
+#url{background:rgba(255,255,255,.12);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.28);border-radius:18px;padding:17px 18px;font-size:17px;font-weight:700;color:#fff;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+#url::placeholder{color:#c3cbe0;font-weight:500}
+#url:focus{border-color:#DBB367}
+#target{margin-top:14px;align-items:center}
+#target .sub{margin:0;font-size:14px}
+.chip{padding:6px 16px;border-radius:99px;background:rgba(255,255,255,.1);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.22);font-size:15px;font-weight:700;color:#e6ebf8}
+.chip.on{background:#DBB367;border-color:#DBB367;color:#14100a}
+.msg{margin-top:10px;font-weight:700}
+#q{background:rgba(2,8,22,.5);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:13px 16px;font-size:16px;margin-bottom:12px}
+#q::placeholder{color:#9eabc9}
+#chips{margin-bottom:16px}
+.item{display:flex;gap:14px;padding:14px;margin-bottom:14px;border-radius:22px;background:rgba(8,16,38,.55);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);border:1px solid rgba(255,255,255,.14);box-shadow:0 14px 40px rgba(0,0,0,.4)}
+.th{flex:0 0 96px;height:96px;border-radius:15px;background-color:rgba(255,255,255,.06);color:#b6c0da;font-size:12px}
+.t{font-weight:800;font-size:18.5px;line-height:1.45;margin:0 0 4px}
+.d{color:#c5cde3;font-size:15px;margin:0 0 8px}
+.meta{font-size:13px;color:#aeb9d6}
+.tag{padding:1px 11px;border-radius:99px;background:rgba(219,179,103,.18);color:#f0cd8b;font-weight:700}.tag.p{background:rgba(58,104,216,.3);color:#b9ccff}
+.lk{font-size:13px;color:#8fb0ff;margin-top:6px}
+.warn{color:#ffb08f;font-size:13px}
+.empty{color:#aeb9d6;text-align:center;padding:30px}
+.deep{margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.12)}
+.deep .sum{font-size:14.5px;line-height:1.7;margin:0 0 10px;opacity:.92}
+.deep .run{font-size:13.5px;opacity:.75}
+.deep .none{font-size:13px;opacity:.65}
+.deep h4{margin:12px 0 6px;font-size:14px;color:#DBB367}
+.it{display:block;padding:8px 0;border-top:1px dashed rgba(255,255,255,.12)}
+.it .n{font-weight:800;font-size:15.5px}
+.it .k{font-size:12px;opacity:.7;margin-inline-start:6px}
+.it .w{font-size:13.5px;opacity:.8;margin:2px 0}
+.it a{display:block;direction:ltr;text-align:left;font-size:13px;color:#8fb0ff;word-break:break-all}
+.it .v{font-size:11.5px;opacity:.6;display:inline-block;margin-inline-start:6px}
+.trb{margin-top:10px;font-size:14px;font-weight:700;color:#DBB367;text-decoration:underline}
+.tx{white-space:pre-wrap;font-size:14px;line-height:1.9;max-height:360px;overflow:auto;margin-top:8px;padding:10px;background:rgba(0,0,0,.28);border-radius:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div id="lock" class="hide">
+  <h1>صندوق</h1><p class="sub">أدخل كلمة السر لفتح مكتبتك</p>
+  <div class="box">
+    <input id="key" type="password" placeholder="كلمة السر" autocomplete="current-password" dir="ltr">
+    <button class="go" id="unlock">فتح</button>
+    <div class="msg" id="lockmsg"></div>
+  </div>
+</div>
+
+<div id="app" class="hide">
+  <div class="top"><div><h1>صندوق</h1><p class="sub">الصق أي رابط وهيتحفظ تحت مشروعه</p></div><button class="out" id="logout">خروج</button></div>
+
+  <div class="box">
+    <input id="url" placeholder="الصق الرابط هنا وخلاص" dir="ltr" inputmode="url" autocomplete="off">
+    <div class="chips" id="target"></div>
+    <div class="msg" id="msg"></div>
+  </div>
+
+  <input id="q" placeholder="ابحث في المحفوظات">
+  <div class="chips" id="chips"></div>
+  <div id="list"></div>
+</div>
+
+</div>
+<script>
+// ===== الصق هنا رابط النشر (Web app URL) الذي ينتهي بـ /exec =====
+var API = "https://script.google.com/macros/s/AKfycbzsOb8oQm9AhB42ALJmJfBFNlP6OGxPKwEz25gTs7B8Kjj8ATcRUMsiY_nna86jWlHz/exec";
+var $ = function (i) { return document.getElementById(i); };
+var KEY = localStorage.getItem("sandoq_key") || "";
+var deepReady = {}, textHits = null, qTimer = null;
+var items = [], projects = [], filter = "", target = localStorage.getItem("sandoq_target") || "";
+
+function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function norm(s) { return String(s || "").toLowerCase().replace(/[\u064B-\u065F\u0640]/g, "").replace(/[أإآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه"); }
+
+function call(body) {
+  body.key = KEY;
+  return fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) })
+    .then(function (r) { return r.json(); });
+}
+
+function show(app) { $("lock").classList.toggle("hide", app); $("app").classList.toggle("hide", !app); }
+
+function load() {
+  return call({ action: "list" }).then(function (r) {
+    if (!r.ok) { if (r.error === "auth") { KEY = ""; localStorage.removeItem("sandoq_key"); show(false); return false; } throw new Error(r.error); }
+    items = r.items; projects = r.projects; deepReady = r.deep || {}; show(true); render(); items.forEach(function (it) { if (it.deep && it.deep.status === "running") enrich(it); }); return true;
+  });
+}
+
+function render() {
+  if (projects.indexOf(target) < 0) target = projects[0] || "";
+  $("target").innerHTML = '<span class="sub" style="margin:0">احفظ في:</span>' + projects.map(function (p) {
+    return '<button class="chip' + (p === target ? " on" : "") + '" data-t="' + esc(p) + '">' + esc(p) + "</button>";
+  }).join("") + '<button class="chip" data-t="+">+ مشروع</button>';
+  var all = ["الكل"].concat(projects);
+  $("chips").innerHTML = all.map(function (p) {
+    var on = (p === "الكل" && !filter) || p === filter;
+    return '<button class="chip' + (on ? " on" : "") + '" data-p="' + esc(p === "الكل" ? "" : p) + '">' + esc(p) + "</button>";
+  }).join("");
+  var q = norm($("q").value);
+  var list = items.filter(function (it) {
+    if (filter && it.project !== filter) return false;
+    if (!q) return true;
+    if (textHits && textHits.indexOf(it.id) >= 0) return true;
+    var dd = it.deep || {}; var di = (dd.items || []).map(function (x) { return x.name + " " + x.why; }).join(" ");
+    return norm([it.title, it.description, it.url, it.note, it.project, it.platform, dd.summary, di].join(" ")).indexOf(q) >= 0;
+  });
+  $("list").innerHTML = list.length ? list.map(function (it) {
+    var th = it.image ? 'style="background-image:url(\'' + esc(it.image) + '\')"' : "";
+    var title = it.title || "(بدون عنوان) " + it.platform;
+    return '<div class="item"><div class="th" ' + th + ">" + (it.image ? "" : esc(it.platform)) + '</div><div class="bd">' +
+      '<p class="t">' + esc(title) + "</p>" +
+      (it.description ? '<p class="d">' + esc(it.description) + "</p>" : "") +
+      (it.note ? '<p class="d">📝 ' + esc(it.note) + "</p>" : "") +
+      '<div class="meta"><span class="tag">' + esc(it.project) + '</span><span class="tag p">' + esc(it.platform) + "</span><span>" + esc(it.savedAt) + "</span>" +
+      (it.extracted === "no" ? '<span class="warn">المحتوى مش متاح، اتحفظ الرابط بس</span>' : "") +
+      '<button class="del" data-id="' + esc(it.id) + '">حذف</button></div>' +
+      deepHtml(it) +
+      '<a class="lk" href="' + esc(it.url) + '" target="_blank" rel="noopener noreferrer">' + esc(it.url) + "</a></div></div>";
+  }).join("") : '<div class="empty">لا يوجد شيء محفوظ بعد</div>';
+}
+
+function say(t, cls) { $("msg").className = "msg " + (cls || ""); $("msg").textContent = t; }
+
+$("unlock").onclick = function () {
+  KEY = $("key").value.trim(); if (!KEY) return;
+  $("lockmsg").textContent = "جاري الفتح...";
+  call({ action: "ping" }).then(function (r) {
+    if (r.ok) { localStorage.setItem("sandoq_key", KEY); return load(); }
+    $("lockmsg").className = "msg err"; $("lockmsg").textContent = "كلمة السر غلط";
+  }).catch(function () { $("lockmsg").className = "msg err"; $("lockmsg").textContent = "تعذر الاتصال، جرب تاني"; });
+};
+$("key").onkeydown = function (e) { if (e.key === "Enter") $("unlock").click(); };
+$("logout").onclick = function () { localStorage.removeItem("sandoq_key"); KEY = ""; show(false); };
+
+function enrich(it) {
+  it.deep = { status: "running" }; render();
+  call({ action: "enrich", id: it.id }).then(function (r) { if (r.ok) { it.deep = r.deep; render(); } }).catch(function () { it.deep = { status: "error", error: "network" }; render(); });
+}
+function deepHtml(it) {
+  var d = it.deep; if (!d || d.status === "nokeys") return "";
+  if (d.status === "running") return '<div class="deep"><div class="run">⏳ جاري تفكيك المحتوى: النص الكامل والأدوات المذكورة...</div></div>';
+  if (d.status === "notranscript" || d.status === "error") return '<div class="deep"><div class="none">مفيش نص متاح للمحتوى ده' + (d.error ? " (" + esc(d.error) + ")" : "") + "</div></div>";
+  var h = '<div class="deep">';
+  if (d.summary) h += '<p class="sum">' + esc(d.summary) + "</p>";
+  if (d.items && d.items.length) {
+    h += "<h4>المذكور في المحتوى (" + d.items.length + ")</h4>";
+    h += d.items.map(function (x) {
+      var via = x.via === "description" ? "من الوصف" : x.via === "search" ? "بحث" : "بحث جوجل";
+      return '<div class="it"><span class="n">' + esc(x.name) + '</span><span class="k">' + esc(x.kind) + '</span><div class="w">' + esc(x.why) + '</div><a href="' + esc(x.url) + '" target="_blank" rel="noopener noreferrer">' + esc(x.url) + '</a><span class="v">' + via + "</span></div>";
+    }).join("");
+  }
+  h += '<button class="trb" data-tr="' + esc(it.id) + '">عرض النص الكامل</button><div class="tx hide" id="tx-' + esc(it.id) + '"></div></div>';
+  return h;
+}
+var busy = false;
+function save() {
+  var m = $("url").value.match(/https?:\/\/\S+/i);
+  if (!m || busy) return;
+  busy = true; $("url").disabled = true; say("جاري الحفظ...");
+  call({ action: "add", url: m[0], project: target }).then(function (r) {
+    if (!r.ok) throw new Error(r.error);
+    items.unshift(r.item); $("url").value = "";
+    if (deepReady.supadata || deepReady.gemini) enrich(r.item);
+    say(r.item.extracted === "yes" ? "اتحفظ في " + target + " ✔" : "اتحفظ في " + target + " ✔ (الرابط بس، الموقع مش بيسمح بسحب المحتوى)", "ok");
+    render();
+  }).catch(function () { say("لم يتم الحفظ، جرب تاني. الرابط لسه في الخانة.", "err"); })
+    .then(function () { busy = false; $("url").disabled = false; });
+}
+$("url").addEventListener("paste", function () { setTimeout(save, 50); });
+$("url").onkeydown = function (e) { if (e.key === "Enter") save(); };
+$("url").onchange = save;
+
+$("target").onclick = function (e) {
+  var b = e.target.closest("button"); if (!b) return; var t = b.getAttribute("data-t");
+  if (t === "+") {
+    var n = (prompt("اسم المشروع الجديد") || "").trim(); if (!n) return;
+    call({ action: "addProject", name: n }).then(function (r) { if (r.ok) { projects = r.projects; target = n; localStorage.setItem("sandoq_target", n); render(); } });
+  } else { target = t; localStorage.setItem("sandoq_target", t); render(); }
+};
+
+$("chips").onclick = function (e) { var b = e.target.closest("button"); if (!b) return; filter = b.getAttribute("data-p"); render(); };
+$("q").oninput = function () {
+  textHits = null; render(); clearTimeout(qTimer);
+  var v = $("q").value.trim(); if (v.length < 3) return;
+  qTimer = setTimeout(function () { call({ action: "searchText", q: v }).then(function (r) { if (r.ok && $("q").value.trim() === v) { textHits = r.ids; render(); } }).catch(function () {}); }, 500);
+};
+$("list").onclick = function (e) {
+  var tb = e.target.closest(".trb");
+  if (tb) {
+    var id = tb.getAttribute("data-tr"), box = document.getElementById("tx-" + id);
+    if (!box.classList.contains("hide")) { box.classList.add("hide"); return; }
+    box.classList.remove("hide"); box.textContent = "جاري التحميل...";
+    call({ action: "transcript", id: id }).then(function (r) { box.textContent = r.text || "لا يوجد نص"; });
+    return;
+  }
+  var b = e.target.closest(".del"); if (!b) return;
+  if (!confirm("حذف هذا العنصر؟")) return;
+  var id = b.getAttribute("data-id");
+  call({ action: "delete", id: id }).then(function (r) { if (r.ok) { items = items.filter(function (i) { return i.id !== id; }); render(); } });
+};
+
+// فتح الرابط الملصوق تلقائياً من العنوان: /sandoq/?u=الرابط
+if (KEY) load().catch(function () { show(false); }); else show(false);
+var pre = new URLSearchParams(location.search).get("u"); if (pre) { $("url").value = pre; if (KEY) setTimeout(save, 1500); }
+</script>
+</body>
+</html>
