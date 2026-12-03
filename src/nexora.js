@@ -3754,7 +3754,7 @@ const V=A=>{let W=y.current.getBoundingClientRect();x.mx=(A.clientX-W.left)/W.wi
 const ie=A=>W=>d({...h,[A]:W.target.value});
 const msg=`مرحباً Salt Plus، أريد مناقشة هدف نمو لأعمالي.\nالاسم: ${h.name.trim()}\n`+(h.phone.trim()?`رقم التواصل: ${h.phone.trim()}\n`:"")+`المجال: ${h.type}\nنموذج التعاون المفضل: ${h.model}\n\n${h.desc.trim()}`;
 const url=waLink(msg);
-const send=()=>{let A={};h.name.trim()||(A.name="اكتب اسمك من فضلك."),h.desc.trim().length<10&&(A.desc="اكتب لنا هدفك أو تحدّيك بإيجاز (10 أحرف على الأقل)."),v(A);let ok=Object.keys(A).length===0;g(ok),ok&&window.open(url,"_blank","noopener")};
+const send=()=>{let A={};h.name.trim()||(A.name="اكتب اسمك من فضلك."),h.desc.trim().length<10&&(A.desc="اكتب لنا هدفك أو تحدّيك بإيجاز (10 أحرف على الأقل)."),v(A);let ok=Object.keys(A).length===0;g(ok),ok&&(fetch("https://script.google.com/macros/s/AKfycbyKiBA3Pz0wSZP4UhwTD1p_bxIQXr4qgqx-VFm6ocu5RVNGIADg_3XID0Z9J4pGSp2Ptg/exec",{method:"POST",mode:"no-cors",body:new URLSearchParams({name:h.name.trim(),phone:h.phone.trim(),type:h.type,model:h.model,message:h.desc.trim(),page:"home"})}).catch(function(){}),window.open(url,"_blank","noopener"))};
 const z=A=>A.split(" ").map((W,se)=>Hh(O.default.Fragment,{key:se},Hh("span",{className:"nx-w"},Hh("span",{style:{animationDelay:.9+se*.07+"s"}},W))," "));
 const stepsEl=cls=>Hh("div",{className:"nx-how "+cls},STEPS.map(([A,W],se)=>Hh("div",{key:A},Hh("b",{className:"nx-lat"},"0"+(se+1)),Hh("strong",null,A),Hh("span",null,W))));
 const others=cur=>Hh("div",{className:"nx-traits nx-others"},UNITS.filter(u=>u.k!==cur).map(u=>Hh("button",{type:"button",key:u.k,onClick:()=>B(u.k),style:{borderColor:u.c,color:u.c}},u.t)));
