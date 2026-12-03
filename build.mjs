@@ -452,7 +452,14 @@ for (const v of invoices) {
 <div class="iv-totals"><div class="row"><span>المجموع الفرعي</span><b dir="ltr">${money(sub, v.currency)}</b></div>${disc ? `<div class="row"><span>الخصم</span><b dir="ltr">-${money(disc, v.currency)}</b></div>` : ''}${v.tax ? `<div class="row"><span>ضريبة القيمة المضافة (${Number(v.tax)}%)</span><b dir="ltr">${money(tax, v.currency)}</b></div>` : ''}<div class="grand"><span>الإجمالي</span><span dir="ltr">${money(total, v.currency)}</span></div></div>
 ${v.notes ? `<div class="iv-notes">${esc(v.notes)}</div>` : ''}
 <div class="iv-foot">شكراً لتعاملكم مع ${NAME} — للاستفسار عن هذه الفاتورة: support@saltplus.co</div>
-</div><div class="iv-actions"><button class="iv-btn" onclick="window.print()">طباعة / حفظ PDF</button><a class="iv-btn ghost" href="/bill/">فاتورة أخرى</a></div></div></body></html>`);
+</div><div class="iv-actions"><button class="iv-btn" id="dlBtn" onclick="dlPdf()">تحميل PDF</button><button class="iv-btn" onclick="window.print()">طباعة</button><a class="iv-btn ghost" href="/bill/">فاتورة أخرى</a></div></div>
+<script>
+function dlPdf(){var b=document.getElementById('dlBtn');var old=b.textContent;b.textContent='جارٍ تجهيز الملف…';b.disabled=true;
+function done(){b.textContent=old;b.disabled=false}
+function fail(){b.textContent='تعذّر التحميل — استخدم زر الطباعة';b.disabled=false}
+function run(){try{html2pdf().set({margin:10,filename:'فاتورة-${esc(v.number || v.slug)}.pdf',image:{type:'jpeg',quality:0.98},html2canvas:{scale:2,useCORS:true,backgroundColor:'#060c08'},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'}}).from(document.querySelector('.iv-card')).save().then(done).catch(fail)}catch(_){fail()}}
+if(window.html2pdf){run()}else{var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';s.onload=run;s.onerror=function(){var s2=document.createElement('script');s2.src='https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js';s2.onload=run;s2.onerror=fail;document.head.appendChild(s2)};document.head.appendChild(s)}}
+</script></body></html>`);
 }
 w('bill/index.html', `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
