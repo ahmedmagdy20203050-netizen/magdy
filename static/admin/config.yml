@@ -23,3 +23,48 @@ collections:
       - { label: وصف الصورة للبحث وقارئات الشاشة, name: image_alt, widget: string, required: false }
       - { label: مسودة (لا تُنشر), name: draft, widget: boolean, default: true }
       - { label: المحتوى, name: body, widget: markdown }
+  - name: invoices
+    label: الفواتير
+    label_singular: فاتورة
+    folder: content/invoices
+    create: true
+    extension: md
+    slug: "{{slug}}"
+    fields:
+      - { label: "معرّف الفاتورة (Billing ID) — حروف إنجليزية صغيرة وأرقام وشرطات، واستخدم معرّفاً يصعب تخمينه مثل sp-8k2x-401", name: slug, widget: string, pattern: ['^[a-z0-9]+(-[a-z0-9]+)+$', 'حروف إنجليزية صغيرة وأرقام وشرطات فقط، ولا تستخدم أرقاماً متسلسلة'] }
+      - { label: رقم الفاتورة الظاهر للعميل, name: number, widget: string }
+      - { label: التاريخ, name: date, widget: datetime }
+      - { label: تاريخ الاستحقاق, name: due, widget: datetime, required: false }
+      - { label: اسم العميل, name: client, widget: string }
+      - { label: جهة عمل العميل (اختياري), name: client_org, widget: string, required: false }
+      - { label: الرقم الضريبي للعميل (اختياري), name: client_vat, widget: string, required: false }
+      - { label: رقمك الضريبي — البائع (اختياري، يظهر في كل فاتورة تكتبه فيها), name: seller_vat, widget: string, required: false }
+      - label: العملة
+        name: currency
+        widget: select
+        options:
+          - { label: جنيه مصري, value: EGP }
+          - { label: ريال سعودي, value: SAR }
+          - { label: دولار أمريكي, value: USD }
+          - { label: يورو, value: EUR }
+          - { label: درهم إماراتي, value: AED }
+          - { label: دينار كويتي, value: KWD }
+        default: SAR
+      - label: البنود
+        name: items
+        widget: list
+        fields:
+          - { label: البيان, name: description, widget: string }
+          - { label: المبلغ, name: amount, widget: number }
+      - { label: الخصم (مبلغاً، اختياري), name: discount, widget: number, required: false, default: 0 }
+      - { label: ضريبة القيمة المضافة % (اختياري), name: tax, widget: number, required: false, default: 0 }
+      - label: الحالة
+        name: status
+        widget: select
+        options:
+          - { label: مستحقة, value: due }
+          - { label: مدفوعة, value: paid }
+          - { label: ملغاة, value: canceled }
+        default: due
+      - { label: ملاحظات تظهر أسفل الفاتورة (اختياري), name: notes, widget: text, required: false }
+      - { label: مسودة (لا تُنشر), name: draft, widget: boolean, default: true }
